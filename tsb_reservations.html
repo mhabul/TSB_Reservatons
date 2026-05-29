@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reserve a Table — The Sicilian Butcher</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:wght@300;400;500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #0a0a0a;
+      --off-black: #111111;
+      --charcoal: #1c1c1c;
+      --red: #b5151a;
+      --red-deep: #8c0f13;
+      --gold: #c9a84c;
+      --gold-light: #e2c97e;
+      --cream: #f5f0e8;
+      --white: #fefefe;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--black);
+      color: var(--cream);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 24px 40px;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 20%, rgba(181,21,26,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 80% at 80% 80%, rgba(201,168,76,0.08) 0%, transparent 60%),
+        linear-gradient(180deg, #0a0a0a 0%, #111111 100%);
+      z-index: 0;
+    }
+    .hero-lines {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .hero-lines::before, .hero-lines::after {
+      content: ''; position: absolute;
+      border: 1px solid rgba(201,168,76,0.08); border-radius: 50%;
+    }
+    .hero-lines::before { width: 700px; height: 700px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    .hero-lines::after  { width: 1100px; height: 1100px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    .hero-content {
+      position: relative; z-index: 1; max-width: 760px;
+      animation: fadeUp 1s ease both;
+    }
+    .eyebrow {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.35em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 24px;
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+    }
+    .eyebrow::before, .eyebrow::after {
+      content: ''; display: block; width: 40px; height: 1px;
+      background: var(--gold); opacity: 0.5;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(48px, 8vw, 88px);
+      font-weight: 700; line-height: 1.0; color: var(--white);
+      margin-bottom: 8px; letter-spacing: -0.01em;
+    }
+    .hero-title-italic { font-style: italic; color: var(--gold-light); display: block; }
+    .hero-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(16px, 2.5vw, 22px); font-weight: 300;
+      color: rgba(245,240,232,0.6); margin: 20px 0 48px;
+      letter-spacing: 0.05em; font-style: italic;
+    }
+    .divider {
+      width: 60px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 0 auto 48px;
+    }
+    .hero-cta {
+      display: inline-block; padding: 14px 40px;
+      background: var(--red); color: var(--white);
+      font-family: 'Montserrat', sans-serif; font-size: 10px;
+      font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase;
+      text-decoration: none; border: 1px solid var(--red-deep);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .hero-cta:hover { background: var(--red-deep); box-shadow: 0 8px 32px rgba(181,21,26,0.4); }
+    .scroll-hint {
+      position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+      z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: rgba(245,240,232,0.3); font-size: 9px; letter-spacing: 0.2em;
+      text-transform: uppercase; animation: fadeUp 1.4s ease both;
+    }
+    .scroll-hint .arrow {
+      width: 1px; height: 32px;
+      background: linear-gradient(180deg, rgba(201,168,76,0.5), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    /* LOCATIONS SECTION */
+    .reserve-section {
+      position: relative; z-index: 1;
+      padding: 80px 24px 100px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .section-label {
+      font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 12px; font-weight: 500;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 4vw, 42px); font-weight: 400;
+      color: var(--white); text-align: center; margin-bottom: 12px;
+    }
+    .section-desc {
+      font-family: 'Cormorant Garamond', serif; font-size: 17px;
+      color: rgba(245,240,232,0.5); text-align: center; margin-bottom: 56px;
+      font-style: italic; max-width: 480px;
+    }
+
+    /* LOCATION CARDS GRID */
+    .locations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      width: 100%;
+      max-width: 920px;
+    }
+    .location-card {
+      display: flex; flex-direction: column;
+      background: rgba(28,28,28,0.7);
+      border: 1px solid rgba(201,168,76,0.12);
+      padding: 28px 28px 24px;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+    .location-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 3px; height: 0;
+      background: var(--red);
+      transition: height 0.3s ease;
+    }
+    .location-card:hover {
+      border-color: rgba(201,168,76,0.35);
+      transform: translateY(-2px);
+      box-shadow: 0 20px 48px rgba(0,0,0,0.5), 0 0 40px rgba(181,21,26,0.08);
+    }
+    .location-card:hover::before { height: 100%; }
+    .card-state {
+      font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 8px; font-weight: 500;
+    }
+    .card-city {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 700; color: var(--white);
+      margin-bottom: 4px;
+    }
+    .card-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 14px; color: rgba(245,240,232,0.45);
+      font-style: italic; margin-bottom: 24px; flex: 1;
+    }
+    .card-cta {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 9px; font-weight: 600; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--red);
+      transition: gap 0.2s;
+    }
+    .location-card:hover .card-cta { gap: 12px; }
+    .card-cta-arrow {
+      width: 20px; height: 1px; background: var(--red);
+      position: relative; transition: width 0.2s;
+    }
+    .location-card:hover .card-cta-arrow { width: 28px; }
+    .card-cta-arrow::after {
+      content: '';
+      position: absolute; right: 0; top: 50%;
+      transform: translateY(-50%) rotate(45deg);
+      width: 5px; height: 5px;
+      border-right: 1px solid var(--red);
+      border-top: 1px solid var(--red);
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid rgba(201,168,76,0.1);
+      padding: 40px 24px; text-align: center;
+      position: relative; z-index: 1;
+    }
+    .footer-brand {
+      font-family: 'Playfair Display', serif; font-size: 13px;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(245,240,232,0.25);
+    }
+    .footer-tagline {
+      font-family: 'Cormorant Garamond', serif; font-size: 13px;
+      color: rgba(245,240,232,0.2); margin-top: 6px; font-style: italic;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; }
+      50%       { opacity: 0.8; }
+    }
+
+    @media (max-width: 600px) {
+      .locations-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-lines"></div>
+    <div class="hero-content">
+      <div class="eyebrow">The Sicilian Butcher</div>
+      <h1 class="hero-title">
+        Reserve Your
+        <span class="hero-title-italic">Table</span>
+      </h1>
+      <p class="hero-subtitle">An evening of handcrafted Italian hospitality awaits</p>
+      <div class="divider"></div>
+      <a href="#reserve" class="hero-cta">Book Now</a>
+    </div>
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="arrow"></div>
+    </div>
+  </section>
+
+  <!-- RESERVE -->
+  <section class="reserve-section" id="reserve">
+    <div class="section-label">Reservations</div>
+    <h2 class="section-title">Choose Your Location</h2>
+    <p class="section-desc">Select your city and book directly through OpenTable</p>
+
+    <div class="locations-grid">
+
+      <a class="location-card" href="https://www.opentable.com/r/the-sicilian-butcher-chandler-reservations-chandler?restref=1089877&lang=en-US&ot_source=Restaurant%20website" target="_blank" rel="noopener">
+        <div class="card-state">Arizona</div>
+        <div class="card-city">Chandler</div>
+        <div class="card-name">The Sicilian Butcher — Chandler</div>
+        <div class="card-cta">Reserve a Table <span class="card-cta-arrow"></span></div>
+      </a>
+
+      <a class="location-card" href="https://www.opentable.com/r/the-sicilian-butcher-reservations-dallas?restref=1401319&lang=en-US&ot_source=Restaurant%20website" target="_blank" rel="noopener">
+        <div class="card-state">Texas</div>
+        <div class="card-city">Dallas</div>
+        <div class="card-name">The Sicilian Butcher — Dallas</div>
+        <div class="card-cta">Reserve a Table <span class="card-cta-arrow"></span></div>
+      </a>
+
+      <a class="location-card" href="https://www.opentable.com/r/the-sicilian-butcher-fort-worth-reservations-fort-worth?restref=1330066&lang=en-US&ot_source=Restaurant%20website" target="_blank" rel="noopener">
+        <div class="card-state">Texas</div>
+        <div class="card-city">Fort Worth</div>
+        <div class="card-name">The Sicilian Butcher — Fort Worth</div>
+        <div class="card-cta">Reserve a Table <span class="card-cta-arrow"></span></div>
+      </a>
+
+      <a class="location-card" href="https://www.opentable.com/r/the-sicilian-butcher-nashville-/-weho-reservations-nashville?restref=1465546&lang=en-US&ot_source=Restaurant%20website" target="_blank" rel="noopener">
+        <div class="card-state">Tennessee</div>
+        <div class="card-city">Nashville</div>
+        <div class="card-name">The Sicilian Butcher — Nashville / WeHo</div>
+        <div class="card-cta">Reserve a Table <span class="card-cta-arrow"></span></div>
+      </a>
+
+      <a class="location-card" href="https://www.opentable.com/r/the-sicilian-butcher-peoria-reservations-peoria?restref=1196449&lang=en-US&ot_source=Restaurant%20website" target="_blank" rel="noopener">
+        <div class="card-state">Arizona</div>
+        <div class="card-city">Peoria</div>
+        <div class="card-name">The Sicilian Butcher — Peoria</div>
+        <div class="card-cta">Reserve a Table <span class="card-cta-arrow"></span></div>
+      </a>
+
+      <a class="location-card" href="https://www.opentable.com/r/the-sicilian-butcher-tatum-reservations-phoenix?restref=1075171&lang=en-US&ot_source=Restaurant%20website" target="_blank" rel="noopener">
+        <div class="card-state">Arizona</div>
+        <div class="card-city">Phoenix</div>
+        <div class="card-name">The Sicilian Butcher — Tatum</div>
+        <div class="card-cta">Reserve a Table <span class="card-cta-arrow"></span></div>
+      </a>
+
+      <a class="location-card" href="https://www.opentable.com/r/the-sicilian-butcher-san-antonio-reservations-san-antonio?restref=1465549&lang=en-US&ot_source=Restaurant%20website" target="_blank" rel="noopener">
+        <div class="card-state">Texas</div>
+        <div class="card-city">San Antonio</div>
+        <div class="card-name">The Sicilian Butcher — San Antonio</div>
+        <div class="card-cta">Reserve a Table <span class="card-cta-arrow"></span></div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">The Sicilian Butcher</div>
+    <div class="footer-tagline">Artigianale · Autentico · Arizona</div>
+  </footer>
+
+</body>
+</html>
